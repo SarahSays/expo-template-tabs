@@ -19,8 +19,8 @@ const MOON_ORBITS: Record<GroupCadence, number> = {
 export function GroupCadenceOrbitPreview({ cadence }: { cadence: GroupCadence }) {
   const progress = useSharedValue(0);
   const moonOrbits = MOON_ORBITS[cadence];
-  const earthRotation = moonOrbits * 30;
-  const moonRotation = moonOrbits * 360;
+  const earthRotation = -moonOrbits * 30;
+  const moonRotation = -moonOrbits * 360;
 
   useEffect(() => {
     cancelAnimation(progress);
