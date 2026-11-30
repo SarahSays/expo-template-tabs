@@ -49,7 +49,7 @@ export default function LogOutScreen() {
       <Pressable onPress={handleLogout} style={[styles.button, styles.logoutButton]}>
         <ThemedText style={styles.buttonText}>Log out</ThemedText>
       </Pressable>
-      <Pressable onPress={() => router.replace('/inbox' as Href)} style={styles.cancelButton}>
+      <Pressable onPress={() => router.replace('/feed' as Href)} style={styles.cancelButton}>
         <ThemedText type="link">Stay logged in</ThemedText>
       </Pressable>
     </ThemedView>

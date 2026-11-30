@@ -24,8 +24,75 @@
 
 import { Colors, Fonts } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Drawer } from 'expo-router/drawer';
+import { usePathname, useRouter } from 'expo-router';
+import { Drawer, DrawerContentScrollView, DrawerItem, type DrawerContentComponentProps } from 'expo-router/drawer';
 import { Platform } from 'react-native';
+
+function CustomDrawerContent(props: DrawerContentComponentProps) {
+    const colorScheme = useColorScheme();
+    const themeMode = colorScheme === 'dark' ? 'dark' : 'light';
+    const router = useRouter();
+    const pathname = usePathname();
+    const focusedRoute = props.state.routes[props.state.index];
+    const focusedOptions = props.descriptors[focusedRoute.key].options;
+    const isMyProfileFocused = pathname === '/orbits/self' || pathname.startsWith('/orbits/self/');
+
+    return (
+        <DrawerContentScrollView {...props}>
+            <DrawerItem
+                label="My Profile"
+                focused={isMyProfileFocused}
+                labelStyle={focusedOptions.drawerLabelStyle ?? { fontFamily: Fonts.sans }}
+                style={focusedOptions.drawerItemStyle}
+                activeTintColor={focusedOptions.drawerActiveTintColor ?? Colors[themeMode].tint}
+                inactiveTintColor={focusedOptions.drawerInactiveTintColor ?? Colors[themeMode].drawerInactiveText}
+                activeBackgroundColor={focusedOptions.drawerActiveBackgroundColor}
+                inactiveBackgroundColor={focusedOptions.drawerInactiveBackgroundColor}
+                onPress={() => {
+                    props.navigation.closeDrawer();
+                    router.push('/orbits/self');
+                }}
+            />
+            {props.state.routes.map((route) => {
+                const options = props.descriptors[route.key].options;
+                const isCurrentRoute = route.key === focusedRoute.key;
+                const isFocused = isCurrentRoute && !isMyProfileFocused;
+
+                return (
+                    <DrawerItem
+                        key={route.key}
+                        route={route}
+                        label={options.drawerLabel ?? options.title ?? route.name}
+                        icon={options.drawerIcon}
+                        focused={isFocused}
+                        activeTintColor={focusedOptions.drawerActiveTintColor ?? Colors[themeMode].tint}
+                        inactiveTintColor={focusedOptions.drawerInactiveTintColor ?? Colors[themeMode].drawerInactiveText}
+                        activeBackgroundColor={focusedOptions.drawerActiveBackgroundColor}
+                        inactiveBackgroundColor={focusedOptions.drawerInactiveBackgroundColor}
+                        allowFontScaling={options.drawerAllowFontScaling}
+                        labelStyle={options.drawerLabelStyle}
+                        style={options.drawerItemStyle}
+                        onPress={() => {
+                            const event = props.navigation.emit({
+                                type: 'drawerItemPress',
+                                target: route.key,
+                                canPreventDefault: true,
+                            });
+
+                            if (!event.defaultPrevented) {
+                                if (isCurrentRoute) {
+                                    props.navigation.closeDrawer();
+                                } else {
+                                    props.navigation.navigate(route.name, route.params);
+                                }
+                            }
+                        }}
+                    />
+                );
+            })}
+        </DrawerContentScrollView>
+    );
+}
 
 /**
  * Initializes drawer-based navigation with right-side menu
@@ -43,6 +110,7 @@ const DrawerLayout = () => {
 
     return (
         <Drawer
+            drawerContent={(props) => <CustomDrawerContent {...props} />}
             screenOptions={{
                 // Hide drawer-level headers
                 // Child Tabs Navigator and Stack layouts handle all header display
@@ -80,7 +148,7 @@ const DrawerLayout = () => {
                 name="(tabs)"
                 options={{
                     swipeEnabled: false,
-                    drawerLabel: 'Inbox',
+                    drawerLabel: 'Feed',
                 }}
             />
             {/* Chat account management screen */}
