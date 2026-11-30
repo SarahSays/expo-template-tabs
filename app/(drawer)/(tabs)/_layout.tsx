@@ -73,14 +73,14 @@ export default function TabLayout() {
         name="feed"
         options={{
           title: 'Feed',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="thermometer.variable" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="thermometer.variable" color={typeof color === 'string' ? color : Colors[colorScheme ?? 'light'].tabIconDefault} />,
         }}
       />
       <Tabs.Screen
         name="inbox"
         options={{
           title: 'Inbox',
-          tabBarIcon: ({ color }) => <IconSymbol size={25} name="tray.full" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={25} name="tray.full" color={typeof color === 'string' ? color : Colors[colorScheme ?? 'light'].tabIconDefault} />,
         }}
       />
       {/* Orbits tab - social connections and friend groups */}
@@ -88,7 +88,7 @@ export default function TabLayout() {
         name="orbits"
         options={{
           title: 'Orbits',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="rotate.3d" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="rotate.3d" color={typeof color === 'string' ? color : Colors[colorScheme ?? 'light'].tabIconDefault} />,
         }}
       />
       {/* Star Chart tab - user analytics and stats visualization */}
@@ -96,7 +96,7 @@ export default function TabLayout() {
         name="starchart"
         options={{
           title: 'Star Chart',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="sparkle" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="sparkle" color={typeof color === 'string' ? color : Colors[colorScheme ?? 'light'].tabIconDefault} />,
         }}
       />
       {/* Recs tab - recommendations and bookmarks */}
@@ -104,7 +104,7 @@ export default function TabLayout() {
         name="recs"
         options={{
           title: 'Recs',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="bookmark.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="bookmark.fill" color={typeof color === 'string' ? color : Colors[colorScheme ?? 'light'].tabIconDefault} />,
         }}
       />
     </Tabs>

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View, type ScrollViewInstance } from 'react-native';
 
 import { KeyboardAvoidingContainer } from '@/components/keyboard-avoiding-view';
 import { ThemedText } from '@/components/themed-text';
@@ -37,7 +37,7 @@ async function writeStoredNotes(notes: NoteEntry[]) {
 export default function NotesScreen() {
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const theme = Colors[colorScheme];
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [draft, setDraft] = useState('');
   const [notes, setNotes] = useState<NoteEntry[]>(DEMO_NOTES);
   const [isHydrated, setIsHydrated] = useState(false);

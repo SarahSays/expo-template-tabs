@@ -6,6 +6,7 @@ import { ThemedView } from '@/components/themed-view';
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const activityPalette = ['#60A5FA', '#F8FAFC', '#FDE68A', '#FB923C', '#F87171'];
+const getCurrentTime = () => Date.now();
 
 /**
  * Creates a deterministic shuffle of the activity palette.
@@ -35,20 +36,25 @@ const buildRandomizedPalette = (seed: number) => {
  * Places the 12 month nodes in a circular, clock-like layout.
  *
  * Geometry notes:
- * - `centerY` is intentionally fixed so the lower legend has visual space.
+ * - The chart center and radius adapt to the available field height, leaving
+ *   room for the bottom legend.
  * - `spiralRadius` introduces a subtle inward drift to avoid a perfect rigid
  *   ring and keep the composition feeling more "galactic".
  */
-const createMonthNodes = (fieldWidth: number, paletteSeed: number) => {
+const createMonthNodes = (fieldWidth: number, fieldHeight: number, paletteSeed: number) => {
   const centerX = fieldWidth / 2;
-  const centerY = 300;
-  const radius = Math.min(190, fieldWidth / 2.1);
+  const chartTop = 20;
+  const chartBottom = Math.max(chartTop, fieldHeight - 58);
+  const centerY = Math.min(300, (chartTop + chartBottom) / 2);
+  const verticalRadius = Math.max(0, Math.min(centerY - chartTop, chartBottom - centerY) - 18);
+  const radius = Math.min(190, fieldWidth / 2.1, verticalRadius);
+  const nodeScale = Math.min(1, radius / 90);
 
   const randomizedPalette = buildRandomizedPalette(paletteSeed);
 
   return monthNames.map((month, index) => {
     const angle = -Math.PI / 2 - index * ((Math.PI * 2) / 12);
-    const spiralRadius = radius - index * 3;
+    const spiralRadius = Math.max(0, radius - index * Math.min(3, radius / 12));
     const x = centerX + Math.cos(angle) * spiralRadius;
     const y = centerY + Math.sin(angle) * spiralRadius;
 
@@ -56,7 +62,7 @@ const createMonthNodes = (fieldWidth: number, paletteSeed: number) => {
       id: month,
       x,
       y,
-      size: 28 + (index % 3) * 4,
+      size: (28 + (index % 3) * 4) * nodeScale,
       tint: randomizedPalette[index % randomizedPalette.length],
       halo: index % 2 === 0 ? 'rgba(96, 165, 250, 0.48)' : 'rgba(248, 113, 113, 0.36)',
     };
@@ -91,9 +97,9 @@ const createClusterStars = (seed: number) =>
  *
  * This layer is static per width to avoid expensive per-frame recalculation.
  */
-const createGalaxyDots = (fieldWidth: number) => {
+const createGalaxyDots = (fieldWidth: number, fieldHeight: number) => {
   const centerX = fieldWidth / 2;
-  const centerY = 310;
+  const centerY = Math.min(310, fieldHeight / 2);
 
   return Array.from({ length: 42 }, (_, index) => {
     const angle = index * 0.52;
@@ -137,24 +143,25 @@ const createFractalFlorets = (seed: number) =>
  */
 export default function PinchZoomScreen() {
   const { width, height } = useWindowDimensions();
+  const [fieldShellSize, setFieldShellSize] = useState({ width: 0, height: 0 });
   // Double-tap detection state is kept in refs to avoid re-renders while
   // tracking short-lived gesture timing values.
   const lastTapRef = useRef<number | null>(null);
   const zoomTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const expansionAnim = useRef(new Animated.Value(0)).current;
+  const [expansionAnim] = useState(() => new Animated.Value(0));
 
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
 
-  // Keep scene dimensions responsive while preserving the design's intended
-  // proportions and legend spacing on small screens.
-  const fieldWidth = Math.min(width - 12, 900);
-  const fieldHeight = Math.min(720, Math.max(580, height - 160));
-  const paletteSeed = useMemo(() => Math.floor(Math.random() * 100000) + 1, []);
-  const galaxyDots = useMemo(() => createGalaxyDots(fieldWidth), [fieldWidth]);
-  const months = useMemo(() => createMonthNodes(fieldWidth, paletteSeed), [fieldWidth, paletteSeed]);
-  const expandedSurfaceWidth = Math.max(240, fieldWidth - 24);
-  const expandedSurfaceHeight = Math.max(260, fieldHeight - 140);
+  // Measure the usable screen area so the chart fits between the header and tab bar.
+  const fieldWidth = Math.min((fieldShellSize.width || width) - 12, 900);
+  const fieldHeight = fieldShellSize.height || Math.max(0, height - 160);
+  const compactLegend = fieldWidth < 320;
+  const paletteSeed = Math.floor(width) * 31 + Math.floor(height);
+  const galaxyDots = useMemo(() => createGalaxyDots(fieldWidth, fieldHeight), [fieldWidth, fieldHeight]);
+  const months = useMemo(() => createMonthNodes(fieldWidth, fieldHeight, paletteSeed), [fieldWidth, fieldHeight, paletteSeed]);
+  const expandedSurfaceWidth = Math.max(0, fieldWidth - 24);
+  const expandedSurfaceHeight = Math.max(0, fieldHeight - 140);
   const expandedSurfaceCenterX = expandedSurfaceWidth / 2;
   const expandedSurfaceCenterY = expandedSurfaceHeight / 2;
   const expandedMonthIndex = expandedMonth ? monthNames.indexOf(expandedMonth) : -1;
@@ -207,7 +214,7 @@ export default function PinchZoomScreen() {
    * - Double tap on the same month toggles full-screen expansion.
    */
   const handleMonthPress = (monthId: string) => {
-    const now = Date.now();
+    const now = getCurrentTime();
     const doubleTapWindow = 500;
 
     if (zoomTimerRef.current) {
@@ -237,7 +244,17 @@ export default function PinchZoomScreen() {
 
   return (
     <ThemedView style={[styles.container, { backgroundColor: '#050312' }]}>
-      <View style={styles.fieldShell}>
+      <View
+        style={styles.fieldShell}
+        onLayout={({ nativeEvent }) => {
+          const { width: layoutWidth, height: layoutHeight } = nativeEvent.layout;
+          setFieldShellSize((current) => (
+            current.width === layoutWidth && current.height === layoutHeight
+              ? current
+              : { width: layoutWidth, height: layoutHeight }
+          ));
+        }}
+      >
         <View style={[styles.field, { backgroundColor: '#050312', width: fieldWidth, height: fieldHeight }]}>
           {/* Full-scene background stars rendered behind all interactive layers. */}
           <View style={styles.galaxyBackdrop}>
@@ -370,15 +387,22 @@ export default function PinchZoomScreen() {
             </Pressable>
           ) : null}
 
-          <View style={styles.legendCard}>
-            <View style={styles.legendTextRow}>
-              <ThemedText style={styles.legendLabel}>More</ThemedText>
-              <View style={styles.legendRow}>
+          <View style={[styles.legendCard, compactLegend && styles.compactLegendCard]}>
+            <View style={[styles.legendTextRow, compactLegend && styles.compactLegendTextRow]}>
+              <ThemedText style={[styles.legendLabel, compactLegend && styles.compactLegendLabel]}>More</ThemedText>
+              <View style={[styles.legendRow, compactLegend && styles.compactLegendRow]}>
                 {activityPalette.map((color) => (
-                  <View key={color} style={[styles.legendSwatch, { backgroundColor: color }]} />
+                  <View
+                    key={color}
+                    style={[
+                      styles.legendSwatch,
+                      compactLegend && styles.compactLegendSwatch,
+                      { backgroundColor: color },
+                    ]}
+                  />
                 ))}
               </View>
-              <ThemedText style={styles.legendLabel}>Less</ThemedText>
+              <ThemedText style={[styles.legendLabel, compactLegend && styles.compactLegendLabel]}>Less</ThemedText>
             </View>
           </View>
         </View>
@@ -464,8 +488,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     right: 12,
-    // Keep legend pinned to the tab-bar boundary across screen sizes.
-    bottom: 0,
+    bottom: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 14,
@@ -473,16 +496,28 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
   },
+  compactLegendCard: {
+    left: 6,
+    right: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+  },
   legendTextRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
+  compactLegendTextRow: {
+    gap: 4,
+  },
   legendLabel: {
     fontSize: 10,
     fontWeight: '700',
     color: '#D8E3FF',
+  },
+  compactLegendLabel: {
+    fontSize: 9,
   },
   legendRow: {
     flexDirection: 'row',
@@ -491,6 +526,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  compactLegendRow: {
+    gap: 3,
+  },
   legendSwatch: {
     width: 18,
     height: 18,
@@ -498,14 +536,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.18)',
   },
+  compactLegendSwatch: {
+    width: 12,
+    height: 12,
+  },
   expandedLayer: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(5, 7, 20, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   expandedLayerTouch: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   expandedHeader: {
     position: 'absolute',

@@ -8,12 +8,9 @@
 // Fallback for using MaterialIcons on Android and web.
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { SymbolViewProps, SymbolWeight } from 'expo-symbols';
+import { SymbolWeight } from 'expo-symbols';
 import { ComponentProps } from 'react';
 import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
-
-type IconMapping = Record<SymbolViewProps['name'], ComponentProps<typeof MaterialIcons>['name']>;
-type IconSymbolName = keyof typeof MAPPING;
 
 /**
  * Mapping from SF Symbols (iOS) to Material Icons (Android/Web)
@@ -37,7 +34,9 @@ const MAPPING = {
   'line.3.horizontal': 'menu',
   'rotate.3d': '360', // Orbits
   'atom': 'sunny',
-} as IconMapping;
+} satisfies Record<string, ComponentProps<typeof MaterialIcons>['name']>;
+
+type IconSymbolName = keyof typeof MAPPING;
 
 /**
  * Renders a cross-platform icon symbol

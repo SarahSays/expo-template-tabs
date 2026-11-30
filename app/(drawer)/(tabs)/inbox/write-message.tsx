@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View, type ScrollViewInstance } from 'react-native';
 
 import { KeyboardAvoidingContainer } from '@/components/keyboard-avoiding-view';
 import { ThemedText } from '@/components/themed-text';
@@ -37,10 +37,17 @@ async function writeStoredMessages(storageKey: string, messages: MessageEntry[])
 export default function WriteMessageScreen() {
   const { name, draft: draftParam } = useLocalSearchParams<{ name?: string; draft?: string }>();
   const router = useRouter();
-  const [draft, setDraft] = useState('');
+  const initialDraft = typeof draftParam === 'string' && draftParam.trim() ? draftParam : '';
+  const [draftState, setDraftState] = useState(() => ({ sourceParam: draftParam, value: initialDraft }));
+  const draft = draftState.sourceParam === draftParam
+    ? draftState.value
+    : typeof draftParam === 'string' && draftParam.trim()
+      ? draftParam
+      : draftState.value;
+  const setDraft = (value: string) => setDraftState({ sourceParam: draftParam, value });
   const [messages, setMessages] = useState<MessageEntry[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const theme = Colors[colorScheme];
   const friendName = useMemo(() => (typeof name === 'string' && name.trim() ? name : 'Friend'), [name]);
@@ -54,10 +61,6 @@ export default function WriteMessageScreen() {
   const inputBackground = colorScheme === 'dark' ? '#111827' : '#F8FAFC';
   const borderColor = colorScheme === 'dark' ? '#374151' : '#CBD5E1';
   const composerBottomPadding = 8;
-
-  useEffect(() => {
-    if (typeof draftParam === 'string' && draftParam.trim()) setDraft(draftParam);
-  }, [draftParam]);
 
   useEffect(() => {
     let mounted = true;

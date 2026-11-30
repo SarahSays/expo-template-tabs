@@ -6,7 +6,7 @@
 import { KeyboardAvoidingContainer } from '@/components/keyboard-avoiding-view';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import React, { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View, type TextInputInstance } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -35,7 +35,7 @@ export default function VerificationCodeScreen() {
   const { startSession } = useSession();
   const [code, setCode] = useState('');
   const [codeMessage, setCodeMessage] = useState('Demo mode: enter any six digits; no email is sent.');
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const theme = Colors[colorScheme];
 

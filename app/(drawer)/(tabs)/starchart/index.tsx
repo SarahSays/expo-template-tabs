@@ -1,7 +1,9 @@
 /**
  * index.tsx
  *
- * Maintainer notes:`r`n * - This route file is intentionally lightweight and focused on screen composition.`r`n * - Keep navigation contracts and route params in sync with sibling screens.
+ * Maintainer notes:
+ * - This route file is intentionally lightweight and focused on screen composition.
+ * - Keep navigation contracts and route params in sync with sibling screens.
  */
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, useColorScheme, View } from 'react-native';

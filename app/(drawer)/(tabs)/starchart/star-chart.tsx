@@ -337,11 +337,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#03050a',
   },
   spaceBackground: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: '#03050a',
   },
   stars: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },

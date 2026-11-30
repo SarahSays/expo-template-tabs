@@ -46,6 +46,7 @@ export default function AddToGroup() {
   }
 
   function handleSave() {
+    if (!group) return;
     addDemoGroupMembers(group.id, availableMembers.filter((member) => selectedIds.includes(member.id)));
     router.back();
   }

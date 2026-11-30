@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   promptOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',

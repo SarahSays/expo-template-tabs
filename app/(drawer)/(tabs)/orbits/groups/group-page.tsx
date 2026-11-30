@@ -49,7 +49,7 @@ export default function GroupPage() {
     : 'Your first check-in is ready whenever you are';
 
   function handleCompleteCheckIn() {
-    if (!selectedMember) return;
+    if (!group || !selectedMember) return;
     const memberIndex = group.members.findIndex((member) => member.id === selectedMember.id);
     const followingMember = group.members[(memberIndex + 1) % group.members.length];
     completeDemoGroupCheckIn(group.id, selectedMember.id);
