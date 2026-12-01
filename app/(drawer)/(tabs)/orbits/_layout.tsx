@@ -5,7 +5,7 @@
  * Orbits Stack (this file)
  *  └── Orbits Screens:
  *      - index.tsx (main orbits view)
- *      - orbits.tsx, cadences.tsx, friends.tsx, groups.tsx, self.tsx
+ *      - orbits.tsx, cadences.tsx, contacts.tsx, groups.tsx, self.tsx
  * 
  * Header Control:
  * - Stack: headerShown=true (CRITICAL: Displays headers with back buttons)

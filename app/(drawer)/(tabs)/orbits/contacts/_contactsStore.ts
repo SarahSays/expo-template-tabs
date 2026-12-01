@@ -1,8 +1,8 @@
 /**
- * In-memory demo store for contacts/friends.
+ * In-memory demo store for contacts.
  *
- * This lightweight module provides a small API for listing friends,
- * getting a friend by id, and updating a friend's profile and cadence.
+ * This lightweight module provides a small API for listing contacts,
+ * getting a contact by id, and updating a contact's profile and cadence.
  * It is intentionally non-persistent to keep the demo runnable in
  * Expo Go without native AsyncStorage. Replace with Context or
  * persistent storage (AsyncStorage) in production.
@@ -30,7 +30,7 @@ export type ContactProfile = {
   };
 };
 
-export type Friend = {
+export type Contact = {
   id: string;
   name: string;
   platform: 'Instagram' | 'SMS' | 'Signal' | 'Discord' | string;
@@ -40,7 +40,7 @@ export type Friend = {
   profile: ContactProfile;
 };
 
-let friends: Friend[] = [
+let contacts: Contact[] = [
   { id: '1', name: 'Avery', platform: 'Instagram', cadence: '1 week', status: 'online', birthday: '1994-03-18', profile: { weeHoursOk: false, timeZone: 'America/Los_Angeles', broadcast: { reachability: true, timeZone: true, favoriteThings: true, slingshots: true, icebreakers: true }, favoriteThings: { loveLanguages: ['Quality time'], giftIdeas: ['Used books', 'Coffee'] }, slingshots: ['Ask how the new job is going'], icebreakers: { askMeAbout: 'My rescue dog', infoDumpOn: 'Indie films', dontGetMeStartedOn: 'Bad public transit' } } },
   { id: '2', name: 'Billie', platform: 'Bluesky', cadence: '1 month', status: 'offline', birthday: '1996-07-07', profile: { weeHoursOk: true, timeZone: 'America/New_York', broadcast: { reachability: true, timeZone: true, favoriteThings: true, slingshots: false, icebreakers: true }, favoriteThings: { loveLanguages: ['Words of affirmation'], giftIdeas: ['House plants'] }, slingshots: ['Check in about the move'], icebreakers: { askMeAbout: 'Their garden', infoDumpOn: 'Birds', dontGetMeStartedOn: 'Reality TV' } } },
   { id: '3', name: 'Casey', platform: 'Signal', cadence: '1 week', status: 'online', birthday: '1992-11-24', profile: { weeHoursOk: false, timeZone: 'Europe/London', broadcast: { reachability: true, timeZone: true, favoriteThings: true, slingshots: true, icebreakers: true }, favoriteThings: { loveLanguages: ['Acts of service'], giftIdeas: ['Board games'] }, slingshots: ['Follow up on the pottery class'], icebreakers: { askMeAbout: 'Weekend hikes', infoDumpOn: 'Fantasy novels', dontGetMeStartedOn: 'Spoilers' } } },
@@ -72,18 +72,18 @@ export function formatBirthdayForDisplay(birthday?: string): string {
 }
 
 /**
- * Returns friends whose birthday month/day matches the provided date.
+ * Returns contacts whose birthday month/day matches the provided date.
  */
-export function getTodaysBirthdayFriends(date = new Date()): Friend[] {
+export function getTodaysBirthdayContacts(date = new Date()): Contact[] {
   const month = date.getMonth();
   const day = date.getDate();
 
-  return friends.filter((friend) => {
-    if (!friend.birthday) {
+  return contacts.filter((contact) => {
+    if (!contact.birthday) {
       return false;
     }
 
-    const birthday = new Date(`${friend.birthday}T00:00:00`);
+    const birthday = new Date(`${contact.birthday}T00:00:00`);
     if (Number.isNaN(birthday.getTime())) {
       return false;
     }
@@ -93,36 +93,36 @@ export function getTodaysBirthdayFriends(date = new Date()): Friend[] {
 }
 
 /**
- * getFriends function.
+ * getContacts function.
  *
- * Executes the getFriends behavior.
+ * Executes the getContacts behavior.
  */
-export function getFriends(): Friend[] {
-  return friends.map(cloneFriend);
+export function getContacts(): Contact[] {
+  return contacts.map(cloneContact);
 }
 
 /**
- * getFriend function.
+ * getContact function.
  *
- * Executes the getFriend behavior.
+ * Executes the getContact behavior.
  */
-export function getFriend(id: string): Friend | undefined {
-  const friend = friends.find((f) => f.id === id);
-  return friend ? cloneFriend(friend) : undefined;
+export function getContact(id: string): Contact | undefined {
+  const contact = contacts.find((item) => item.id === id);
+  return contact ? cloneContact(contact) : undefined;
 }
 
-function cloneFriend(friend: Friend): Friend {
+function cloneContact(contact: Contact): Contact {
   return {
-    ...friend,
+    ...contact,
     profile: {
-      ...friend.profile,
-      broadcast: { ...friend.profile.broadcast },
+      ...contact.profile,
+      broadcast: { ...contact.profile.broadcast },
       favoriteThings: {
-        loveLanguages: [...friend.profile.favoriteThings.loveLanguages],
-        giftIdeas: [...friend.profile.favoriteThings.giftIdeas],
+        loveLanguages: [...contact.profile.favoriteThings.loveLanguages],
+        giftIdeas: [...contact.profile.favoriteThings.giftIdeas],
       },
-      slingshots: [...friend.profile.slingshots],
-      icebreakers: { ...friend.profile.icebreakers },
+      slingshots: [...contact.profile.slingshots],
+      icebreakers: { ...contact.profile.icebreakers },
     },
   };
 }
@@ -133,14 +133,14 @@ function cloneFriend(friend: Friend): Friend {
  * Executes the setCadence behavior.
  */
 export function setCadence(id: string, cadence: string) {
-  friends = friends.map((f) => (f.id === id ? { ...f, cadence } : f));
+  contacts = contacts.map((contact) => (contact.id === id ? { ...contact, cadence } : contact));
 }
 
 /**
- * addFriend function.
+ * addContact function.
  *
- * Executes the addFriend behavior.
+ * Executes the addContact behavior.
  */
-export function addFriend(friend: Friend) {
-  friends = [...friends, friend];
+export function addContact(contact: Contact) {
+  contacts = [...contacts, contact];
 }

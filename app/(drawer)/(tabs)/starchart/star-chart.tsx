@@ -9,8 +9,8 @@
  * - the animated orbit styles derive their geometry from that progress value
  * - `timeLabel` is updated in reaction to progress changes so the visible
  *   UI label stays in sync with the underlying animation state
- * - when a `friendId` route param is present, the slider can save the chosen
- *   cadence back to the in-memory friends store
+ * - when a `contactId` route param is present, the slider can save the chosen
+ *   cadence back to the in-memory contacts store
  *
  * If you need to change the visual timing or labels, start with the slider
  * thresholds in `useAnimatedReaction` and the animation interpolations below.
@@ -25,7 +25,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { getFriend, setCadence } from '@/app/(drawer)/(tabs)/orbits/contacts/_friendsStore';
+import { getContact, setCadence } from '@/app/(drawer)/(tabs)/orbits/contacts/_contactsStore';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -61,8 +61,8 @@ export default function StarchartScreen() {
   const [timeLabel, setTimeLabel] = useState('1 Day');
   const params = useLocalSearchParams();
   const router = useRouter();
-  const friendId = String(params.friendId || '');
-  const friend = friendId ? getFriend(friendId) : undefined;
+  const contactId = String(params.contactId || '');
+  const contact = contactId ? getContact(contactId) : undefined;
   const [trackLeft, setTrackLeft] = useState(0);
   const progress = useSharedValue(0);
 
@@ -252,19 +252,19 @@ export default function StarchartScreen() {
         </View>
 
         {/*
-         * Save cadence for a specific friend when a `friendId` route param is
+         * Save cadence for a specific contact when a `contactId` route param is
          * present. This screen is used from the contact flow, so keep the save
-         * action aligned with the friend store contract in
-         * `contacts/_friendsStore.ts`.
+         * action aligned with the contact store contract in
+         * `contacts/_contactsStore.ts`.
          */}
-        {friendId ? (
+        {contactId ? (
           <View style={{ marginTop: 16 }}>
-            <ThemedText>Save cadence for {friend ? friend.name : 'contact'}</ThemedText>
+            <ThemedText>Save cadence for {contact ? contact.name : 'contact'}</ThemedText>
             <TouchableOpacity
               onPress={() => {
-                setCadence(friendId, timeLabel);
-                // After saving cadence, go to the Friends homepage
-                router.push('/orbits/friends');
+                setCadence(contactId, timeLabel);
+                // After saving cadence, go to the Contacts homepage
+                router.push('/orbits/contacts');
               }}
               style={{ marginTop: 8, paddingVertical: 10, backgroundColor: '#0A84FF', borderRadius: 6, alignItems: 'center' }}
             >

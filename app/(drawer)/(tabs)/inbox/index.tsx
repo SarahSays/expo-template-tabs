@@ -8,7 +8,7 @@ import { Pressable, ScrollView, StyleSheet, View, useColorScheme } from 'react-n
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Colors, Fonts } from '@/constants/theme';
-import { getFriends } from '../orbits/contacts/_friendsStore';
+import { getContacts } from '../orbits/contacts/_contactsStore';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 const platformIcons: Record<string, { name: IconName; color: string }> = {
@@ -31,15 +31,16 @@ export default function InboxScreen() {
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const theme = Colors[colorScheme];
   const fonts = Fonts ?? { sans: undefined, sansBold: undefined };
-  const threads = useMemo(() => getFriends().map((friend, index) => {
-    const platform = platformIcons[friend.platform] ?? platformIcons.default;
+  const threads = useMemo(() => getContacts().map((contact, index) => {
+    const platform = platformIcons[contact.platform] ?? platformIcons.default;
     return {
-      ...friend,
-      initials: friend.name.split(' ').map((part) => part[0]).slice(0, 2).join(''),
-      preview: `Hello from ${friend.platform}!`,
+      ...contact,
+      contactId: contact.id,
+      initials: contact.name.split(' ').map((part) => part[0]).slice(0, 2).join(''),
+      preview: `Hello from ${contact.platform}!`,
       time: timestamps[index % timestamps.length],
       platformIcon: platform.name,
-      platformColor: friend.platform === 'Telegram' ? telegramColor : platform.color,
+      platformColor: contact.platform === 'Telegram' ? telegramColor : platform.color,
     };
   }), []);
 
@@ -65,7 +66,7 @@ export default function InboxScreen() {
           {threads.map((thread) => (
             <Pressable
               key={thread.id}
-              onPress={() => router.push({ pathname: '/inbox/write-message', params: { name: thread.name } })}
+              onPress={() => router.push({ pathname: '/inbox/write-message', params: { name: thread.name, contactId: thread.contactId } })}
               style={({ pressed }) => [styles.threadRow, { backgroundColor: pressed ? theme.bubbleBackgroundPressed : theme.bubbleBackground }]}
             >
               <View style={styles.threadLeft}>

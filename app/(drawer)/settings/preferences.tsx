@@ -42,7 +42,7 @@ export default function PreferencesScreen() {
 
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextBlock}>
-            <ThemedText type="body">Prompt me to wish friends happy birthday</ThemedText>
+            <ThemedText type="body">Prompt me to wish contacts happy birthday</ThemedText>
           </View>
           <Switch
             value={settings.promptOnBirthday}

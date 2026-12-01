@@ -67,6 +67,7 @@ export default function GroupPage() {
       pathname: '/inbox/write-message',
       params: {
         name: selectedMember.name,
+        contactId: selectedMember.id,
         draft: `Hey ${selectedMember.name}, just checking in—how have you been lately?`,
       },
     });

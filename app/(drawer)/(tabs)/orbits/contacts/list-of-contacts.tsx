@@ -8,7 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Colors, Fonts } from '@/constants/theme';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, useColorScheme, View } from 'react-native';
-import { getFriends } from './_friendsStore';
+import { getContacts } from './_contactsStore';
 
 /**
  * ListOfContacts component.
@@ -21,17 +21,17 @@ export default function ListOfContacts() {
   const theme = Colors[colorScheme];
   const fonts = Fonts ?? { sans: undefined, sansBold: undefined };
 
-  const friends = getFriends();
+  const contacts = getContacts();
 
   return (
     <ThemedView style={[styles.container, { backgroundColor: theme.background }]}>
       <ThemedText type="title" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>Contacts</ThemedText>
       <View style={styles.section}>
-        {friends.map((f) => (
-          <Pressable key={f.id} onPress={() => router.push(`/orbits/contacts/${f.id}`)} style={styles.contactRow}>
+        {contacts.map((contact) => (
+          <Pressable key={contact.id} onPress={() => router.push(`/orbits/contacts/${contact.id}`)} style={styles.contactRow}>
             <View>
-              <ThemedText type="subtitle" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>{f.name}</ThemedText>
-              <ThemedText lightColor="#2B0F55" style={{ fontFamily: fonts.sans }}>{f.platform} · {f.cadence}</ThemedText>
+              <ThemedText type="subtitle" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>{contact.name}</ThemedText>
+              <ThemedText lightColor="#2B0F55" style={{ fontFamily: fonts.sans }}>{contact.platform} · {contact.cadence}</ThemedText>
             </View>
             <ThemedText type="link">›</ThemedText>
           </Pressable>

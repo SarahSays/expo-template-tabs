@@ -10,10 +10,10 @@ import { ThemedView } from '@/components/themed-view';
 import { Colors, Fonts } from '@/constants/theme';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useIsFocused } from 'expo-router/react-navigation';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, usePathname, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, useColorScheme, View } from 'react-native';
-import { formatBirthdayForDisplay, getFriend } from './_friendsStore';
+import { formatBirthdayForDisplay, getContact } from './_contactsStore';
 
 const TIME_ZONE_LABELS: Record<string, string> = {
   'America/New_York': 'New York · Eastern',
@@ -45,13 +45,14 @@ function ProfileDetail({ label, value }: { label: string; value: string }) {
 export default function ContactProfilePage() {
   const params = useLocalSearchParams();
   const id = String(params.id || '1');
-  const [friendState, setFriendState] = useState(() => getFriend(id));
+  const pathname = usePathname();
+  const [contactState, setContactState] = useState(() => getContact(id));
   const isFocused = useIsFocused();
 
   useEffect(() => {
     if (isFocused) {
-      const currentFriend = getFriend(id);
-      setFriendState(currentFriend);
+      const currentContact = getContact(id);
+      setContactState(currentContact);
     }
   }, [isFocused, id]);
 
@@ -63,7 +64,7 @@ export default function ContactProfilePage() {
   const messageBubbleBorder = colorScheme === 'dark' ? 'rgba(79,70,229,0.32)' : '#5B70D8';
   const messageIconColor = colorScheme === 'dark' ? '#D7DBFF' : '#253B80';
 
-  if (!friendState) {
+  if (!contactState) {
     return (
       <ThemedView style={styles.container}>
         <ThemedText type="title">Not Found</ThemedText>
@@ -80,17 +81,31 @@ export default function ContactProfilePage() {
     Jupiter: '10 years',
   };
 
-  const displayCadence = friendState?.cadence
-    ? CAPTION_TO_LABEL[friendState.cadence] || friendState.cadence
+  const displayCadence = contactState?.cadence
+    ? CAPTION_TO_LABEL[contactState.cadence] || contactState.cadence
     : 'Not set';
 
   const handleMessagePress = () => {
-    if (friendState?.name) {
-      router.push(`/inbox/write-message?name=${encodeURIComponent(friendState.name)}`);
+    if (contactState?.name) {
+      const profilePath = pathname.includes('[id]')
+        ? pathname.replace('[id]', encodeURIComponent(id))
+        : pathname;
+      const returnTo = profilePath === '/orbits/contacts/contact-profile-page'
+        ? `${profilePath}?id=${encodeURIComponent(id)}`
+        : profilePath;
+
+      router.push({
+        pathname: '/inbox/write-message',
+        params: {
+          name: contactState.name,
+          contactId: id,
+          returnTo,
+        },
+      });
     }
   };
 
-  const profile = friendState.profile;
+  const profile = contactState.profile;
   const sharedSections = [
     profile.broadcast.reachability,
     profile.broadcast.timeZone,
@@ -103,12 +118,12 @@ export default function ContactProfilePage() {
     <ThemedView style={[styles.container, { backgroundColor: theme.background }]}>
       <KeyboardAvoidingContainer>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          <ThemedText type="title" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>{friendState.name}</ThemedText>
+          <ThemedText type="title" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>{contactState.name}</ThemedText>
 
           <View style={styles.actionRow}>
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel={`Send message to ${friendState.name}`}
+              accessibilityLabel={`Send message to ${contactState.name}`}
               onPress={handleMessagePress}
               style={[styles.actionButton, styles.messageButton, { backgroundColor: messageBubbleBackground, borderColor: messageBubbleBorder }]}
             >
@@ -117,7 +132,7 @@ export default function ContactProfilePage() {
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"
-              onPress={() => router.push(`/orbits/cadences?friendId=${id}`)}
+              onPress={() => router.push(`/orbits/cadences?contactId=${id}`)}
               style={[styles.actionButton, styles.cadenceButton]}
             >
               <ThemedText style={styles.doneButtonText}>Set reminders</ThemedText>
@@ -128,7 +143,7 @@ export default function ContactProfilePage() {
             <ThemedText type="subtitle" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>Contact</ThemedText>
             <View style={styles.infoRow}>
               <ThemedText type="defaultSemiBold">Connected via</ThemedText>
-              <ThemedText>{friendState.platform}</ThemedText>
+              <ThemedText>{contactState.platform}</ThemedText>
             </View>
             <View style={styles.infoRow}>
               <ThemedText type="defaultSemiBold">Cadence</ThemedText>
@@ -136,7 +151,7 @@ export default function ContactProfilePage() {
             </View>
             <View style={styles.infoRow}>
               <ThemedText type="defaultSemiBold">Birthday</ThemedText>
-              <ThemedText>{formatBirthdayForDisplay(friendState.birthday)}</ThemedText>
+              <ThemedText>{formatBirthdayForDisplay(contactState.birthday)}</ThemedText>
             </View>
           </View>
 
@@ -176,7 +191,7 @@ export default function ContactProfilePage() {
           {profile.broadcast.slingshots ? (
             <View style={styles.card}>
               <ThemedText type="subtitle" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>Slingshots</ThemedText>
-              <ThemedText style={styles.helperText}>Topics you and {friendState.name} would like to circle back on.</ThemedText>
+              <ThemedText style={styles.helperText}>Topics you and {contactState.name} would like to circle back on.</ThemedText>
               {profile.slingshots.length > 0 ? profile.slingshots.map((topic, index) => (
                 <ThemedText key={`${index}-${topic}`} style={styles.listItem}>• {topic}</ThemedText>
               )) : <ThemedText style={styles.helperText}>No slingshots shared yet.</ThemedText>}
@@ -197,7 +212,7 @@ export default function ContactProfilePage() {
 
           {!sharedSections ? (
             <View style={styles.card}>
-              <ThemedText style={styles.helperText}>{friendState.name} hasn’t chosen to share profile details yet.</ThemedText>
+              <ThemedText style={styles.helperText}>{contactState.name} hasn’t chosen to share profile details yet.</ThemedText>
             </View>
           ) : null}
 

@@ -1,5 +1,5 @@
 /**
- * friends.tsx
+ * contacts.tsx
  *
  * Maintainer notes: 
  * This route file is intentionally lightweight and focused on screen composition. 
@@ -14,7 +14,7 @@ import { useRouter } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, useColorScheme, View } from 'react-native';
 import { getBirthdayPromptSettings } from './contacts/_birthdayPromptStore';
-import { formatBirthdayForDisplay, getFriends, getTodaysBirthdayFriends } from './contacts/_friendsStore';
+import { formatBirthdayForDisplay, getContacts, getTodaysBirthdayContacts } from './contacts/_contactsStore';
 
 type MaterialCommunityIconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -37,37 +37,37 @@ const telegramColor = '#229ED9';
  * Configuration object for screen options.
  */
 export const screenOptions = {
-  title: 'Friends',
+  title: 'Contacts',
   headerBackTitle: '',
   headerRight: undefined,
 };
 
 /**
- * FriendsScreen
- * @description Shows the user's friends and their connected platform.
+ * ContactsScreen
+ * @description Shows the user's contacts and their connected platform.
  */
 /**
- * FriendsScreen component.
+ * ContactsScreen component.
  *
  * Renders this route UI and centralizes local interaction and state wiring.
  * Maintainer guidance:
  * - Keep side effects near the top-level component for visibility.
  * - Treat this component as the route contract for downstream navigation and params.
  */
-export default function FriendsScreen() {
+export default function ContactsScreen() {
   const router = useRouter();
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const theme = Colors[colorScheme];
   const fonts = Fonts ?? { sans: undefined, sansBold: undefined };
 
-  const friends = getFriends();
+  const contacts = getContacts();
   const birthdaySettings = getBirthdayPromptSettings();
-  const todaysBirthdays = getTodaysBirthdayFriends();
+  const todaysBirthdays = getTodaysBirthdayContacts();
 
   return (
     <ThemedView style={[styles.container, { backgroundColor: theme.background }]}> 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-      <ThemedText type="title" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>Friends</ThemedText>
+      <ThemedText type="title" lightColor="#2B0F55" style={{ fontFamily: fonts.sansBold }}>Contacts</ThemedText>
 
       {birthdaySettings.promptOnBirthday && todaysBirthdays.length > 0 ? (
         <View style={[styles.birthdayPromptCard, { backgroundColor: theme.bubbleBackground }]}> 
@@ -75,20 +75,21 @@ export default function FriendsScreen() {
             Birthday reminder
           </ThemedText>
           <ThemedText lightColor="#2B0F55" style={{ marginTop: 4 }}>
-            {todaysBirthdays.map((friend) => friend.name).join(', ')} has a birthday today.
+            {todaysBirthdays.map((contact) => contact.name).join(', ')} has a birthday today.
           </ThemedText>
 
           <View style={styles.promptActionRow}>
             {birthdaySettings.enablePrefilledWishPush ? (
               <Pressable
                 onPress={() => {
-                  const friend = todaysBirthdays[0];
-                  if (!friend) return;
+                  const contact = todaysBirthdays[0];
+                  if (!contact) return;
                   router.push({
                     pathname: '/inbox/write-message',
                     params: {
-                      name: friend.name,
-                      draft: `Happy birthday ${friend.name}! Hope your day is amazing.`,
+                      name: contact.name,
+                      contactId: contact.id,
+                      draft: `Happy birthday ${contact.name}! Hope your day is amazing.`,
                     },
                   });
                 }}
@@ -101,13 +102,14 @@ export default function FriendsScreen() {
             {birthdaySettings.enablePrewrittenReplyPush ? (
               <Pressable
                 onPress={() => {
-                  const friend = todaysBirthdays[0];
-                  if (!friend) return;
+                  const contact = todaysBirthdays[0];
+                  if (!contact) return;
                   router.push({
                     pathname: '/inbox/write-message',
                     params: {
-                      name: friend.name,
-                      draft: `Hey ${friend.name}, wishing you a very happy birthday from all of us.`,
+                      name: contact.name,
+                      contactId: contact.id,
+                      draft: `Hey ${contact.name}, wishing you a very happy birthday from all of us.`,
                     },
                   });
                 }}
@@ -121,56 +123,56 @@ export default function FriendsScreen() {
       ) : null}
 
       <View style={styles.list}>
-        {friends.map((f) => (
+        {contacts.map((contact) => (
           <Pressable
-            key={f.id}
+            key={contact.id}
             style={({ pressed }) => [
               styles.row,
               { backgroundColor: pressed ? theme.bubbleBackgroundPressed : theme.bubbleBackground },
             ]}
-            onPress={() => router.push(`/orbits/contacts/${f.id}`)}
+            onPress={() => router.push(`/orbits/contacts/${contact.id}`)}
           >
             <View style={styles.rowContent}>
               <View style={styles.avatar}>
                 <ThemedText style={[styles.avatarInitials, { color: theme.bubbleText, fontFamily: fonts.sansBold }]}>
-                  {f.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}
+                  {contact.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}
                 </ThemedText>
-                <View style={[styles.platformMarker, { backgroundColor: f.platform === 'Telegram' ? telegramColor : (platformIcons[f.platform] ?? platformIcons.default).color }]}>
-                  {f.platform === 'Telegram' ? (
+                <View style={[styles.platformMarker, { backgroundColor: contact.platform === 'Telegram' ? telegramColor : (platformIcons[contact.platform] ?? platformIcons.default).color }]}>
+                  {contact.platform === 'Telegram' ? (
                     <MaterialIcons name="send" size={12} color="#fff" />
                   ) : (
-                    <MaterialCommunityIcons name={(platformIcons[f.platform] ?? platformIcons.default).name} size={12} color="#fff" />
+                    <MaterialCommunityIcons name={(platformIcons[contact.platform] ?? platformIcons.default).name} size={12} color="#fff" />
                   )}
                 </View>
               </View>
               <View style={styles.rowMeta}>
                 <View style={styles.rowInfoLine}>
                   <View
-                    accessibilityLabel={f.status === 'online' ? 'Online' : 'Offline'}
-                    style={[styles.statusDot, f.status === 'online' ? styles.onlineDot : styles.offlineDot]}
+                    accessibilityLabel={contact.status === 'online' ? 'Online' : 'Offline'}
+                    style={[styles.statusDot, contact.status === 'online' ? styles.onlineDot : styles.offlineDot]}
                   />
                   <ThemedText
                     type="defaultSemiBold"
                     lightColor="#2B0F55"
                     style={{ fontFamily: fonts.sansBold, lineHeight: 24 }}
                   >
-                    {f.name}
+                    {contact.name}
                   </ThemedText>
                   <ThemedText lightColor="#2B0F55" style={{ fontFamily: fonts.sans, lineHeight: 24 }}>
                     •
                   </ThemedText>
                   <ThemedText lightColor="#2B0F55" style={{ fontFamily: fonts.sans, fontSize: 15, lineHeight: 24 }}>
-                    {f.platform}
+                    {contact.platform}
                   </ThemedText>
                   <ThemedText lightColor="#2B0F55" style={{ fontFamily: fonts.sans, lineHeight: 24 }}>
                     •
                   </ThemedText>
                   <ThemedText lightColor="#2B0F55" style={{ fontFamily: fonts.sans, fontSize: 15, lineHeight: 24 }}>
-                    {f.cadence}
+                    {contact.cadence}
                   </ThemedText>
                 </View>
                 <ThemedText lightColor="#2B0F55" style={{ fontFamily: fonts.sans, fontSize: 12 }}>
-                  Birthday: {formatBirthdayForDisplay(f.birthday)}
+                  Birthday: {formatBirthdayForDisplay(contact.birthday)}
                 </ThemedText>
               </View>
             </View>

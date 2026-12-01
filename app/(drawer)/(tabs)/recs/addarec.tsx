@@ -1,13 +1,16 @@
 /**
  * addarec.tsx
  *
- * Maintainer notes:`r`n * - This route file is intentionally lightweight and focused on screen composition.`r`n * - Keep navigation contracts and route params in sync with sibling screens.
+ * Maintainer notes:
+ * - This route file is intentionally lightweight and focused on screen composition.
+ * - Keep navigation contracts and route params in sync with sibling screens.
  */
 import { KeyboardAvoidingContainer } from '@/components/keyboard-avoiding-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useState } from 'react';
 import {
+  ScrollView,
   StyleSheet,
   TextInput,
   TouchableOpacity,
@@ -22,7 +25,7 @@ type RecItem = {
   title: string;
   media: string;
   platform: string;
-  friend: string;
+  contact: string;
   createdAt: number;
 };
 
@@ -50,14 +53,14 @@ export default function AddaRecScreen() {
   const [title, setTitle] = useState('');
   const [media, setMedia] = useState('');
   const [platform, setPlatform] = useState('');
-  const [friend, setFriend] = useState('');
+  const [contact, setContact] = useState('');
   const [savedMessage, setSavedMessage] = useState('');
 
   function clearForm() {
     setTitle('');
     setMedia('');
     setPlatform('');
-    setFriend('');
+    setContact('');
   }
 
   async function saveEntry() {
@@ -69,7 +72,7 @@ export default function AddaRecScreen() {
     //   title: title || 'Untitled',
     //   media: media || 'Unknown',
     //   platform: platform || 'Unknown',
-    //   friend: friend || 'Unknown',
+    //   contact: contact || 'Unknown',
     //   createdAt: Date.now(),
     // };
     //
@@ -95,10 +98,15 @@ export default function AddaRecScreen() {
   return (
     <KeyboardAvoidingContainer style={[styles.container, { backgroundColor: isDark ? '#0F0A1A' : '#E8F4FF' }]}>
       <ThemedView style={[styles.container, { backgroundColor: isDark ? '#0F0A1A' : '#E8F4FF' }]}>
-        <ThemedText type="title" style={styles.title}>Add a Recommendation</ThemedText>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          <ThemedText type="title" style={styles.title}>Add a Recommendation</ThemedText>
 
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle">Title</ThemedText>
+          <ThemedView style={styles.section}>
+            <ThemedText type="subtitle">Title</ThemedText>
         <TextInput
           value={title}
           onChangeText={setTitle}
@@ -136,9 +144,9 @@ export default function AddaRecScreen() {
 
         <ThemedText type="subtitle">Who recommended it?</ThemedText>
         <TextInput
-          value={friend}
-          onChangeText={setFriend}
-          placeholder="Write a Friend"
+          value={contact}
+          onChangeText={setContact}
+          placeholder="Write a Contact"
           placeholderTextColor={isDark ? '#999' : '#666'}
           style={[
             styles.input,
@@ -155,7 +163,8 @@ export default function AddaRecScreen() {
             <ThemedText>{savedMessage}</ThemedText>
           </View>
         ) : null}
-      </ThemedView>
+          </ThemedView>
+        </ScrollView>
 
       {/* Persistent saved list currently removed for demo */}
       </ThemedView>
@@ -167,6 +176,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 32,
   },
   title: {
     marginLeft: 16,

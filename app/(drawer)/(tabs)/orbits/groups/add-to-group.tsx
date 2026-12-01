@@ -8,7 +8,7 @@ import {
   useDemoGroups,
   type CheckInMember,
 } from '@/services/demoGroupsStore';
-import { getFriends } from '../contacts/_friendsStore';
+import { getContacts } from '../contacts/_contactsStore';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useColorScheme, View } from 'react-native';
@@ -22,12 +22,12 @@ export default function AddToGroup() {
   const colorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const theme = Colors[colorScheme];
   const currentIds = new Set(group?.members.map((member) => member.id) ?? []);
-  const availableMembers: CheckInMember[] = getFriends()
-    .filter((friend) => !currentIds.has(friend.id))
-    .map((friend) => ({
-      id: friend.id,
-      name: friend.name,
-      context: `${friend.platform} contact`,
+  const availableMembers: CheckInMember[] = getContacts()
+    .filter((contact) => !currentIds.has(contact.id))
+    .map((contact) => ({
+      id: contact.id,
+      name: contact.name,
+      context: `${contact.platform} contact`,
       symbol: GROUP_MEMBER_SYMBOLS[0],
     }));
 

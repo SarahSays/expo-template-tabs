@@ -14,7 +14,7 @@ import { Colors } from '@/constants/theme';
 
 const menuItems = [
   { title: 'Self ☀️', description: 'My Profile', href: '/orbits/self' },
-  { title: 'Friends 🪐', description: 'My Connections', href: '/orbits/friends' },
+  { title: 'Contacts 🪐', description: 'My Connections', href: '/orbits/contacts' },
   { title: 'Groups 🛰️', description: 'My Satellites', href: '/orbits/groups' },
   { title: 'Cadences 💫', description: 'My Orbital Patterns', href: '/orbits/cadences' },
 

@@ -149,7 +149,7 @@ export default function HistoryScreen() {
     <ThemedView style={styles.container}>
       <ThemedText type="title">Activity</ThemedText>
       <ThemedText style={styles.description}>
-        See when you reached out to a friend, and on which platform. 
+        See when you reached out to a contact, and on which platform. 
         Help visualize your activity at a glance.
       </ThemedText>
 

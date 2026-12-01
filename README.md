@@ -25,7 +25,7 @@ The current project includes:
 
 This version of the project includes:
 - Method-level JSDoc comments for exported components, hooks, and constants across the codebase
-- Updated content for the `Orbits` self profile flow and sample friend list
+- Updated content for the `Orbits` self profile flow and sample contact list
 
 ## Key Features
 
@@ -93,7 +93,7 @@ app/
 │   │   ├── orbits/
 │   │   │   ├── _layout.tsx
 │   │   │   ├── index.tsx
-│   │   │   ├── friends.tsx
+│   │   │   ├── contacts.tsx
 │   │   │   ├── self.tsx
 │   │   │   ├── self/self-profile-detailed.tsx
 │   │   │   ├── cadences.tsx
@@ -165,7 +165,7 @@ assets/
 
 - Most screens use transient in-memory demo data for Expo Go compatibility
 - `@react-native-async-storage/async-storage` is installed, but production persistence is not required by default
-- Example screens such as `addarec.tsx` and `friendsStore.ts` contain commented guidance for upgrading to persistent storage
+- Example screens such as `addarec.tsx` and `contactsStore.ts` contain commented guidance for upgrading to persistent storage
 
 ## Documentation Comments
 

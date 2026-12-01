@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { DrawerNavigationProp } from 'expo-router/drawer';
-import { Stack, useNavigation, useRouter, type Href } from 'expo-router';
+import { Stack, useGlobalSearchParams, useNavigation, useRouter, type Href } from 'expo-router';
 import React from 'react';
 import { Pressable } from 'react-native';
 
@@ -16,6 +16,10 @@ export default function InboxLayout() {
   const colorScheme = useColorScheme();
   const navigation = useNavigation<DrawerNavigationProp<any>>();
   const router = useRouter();
+  const { returnTo: returnToParam } = useGlobalSearchParams<{ returnTo?: string }>();
+  const returnTo = typeof returnToParam === 'string' && returnToParam.startsWith('/') && !returnToParam.startsWith('//')
+    ? returnToParam as Href
+    : '/inbox' as Href;
 
   return (
     <Stack
@@ -37,7 +41,13 @@ export default function InboxLayout() {
         name="write-message"
         options={{
           headerLeft: () => (
-            <Pressable onPress={() => router.replace('/inbox' as Href)} style={{ marginLeft: 8, paddingHorizontal: 8, paddingVertical: 6 }}>
+            <Pressable
+              onPress={() => {
+                if (returnTo !== '/inbox') router.dismiss();
+                router.replace(returnTo);
+              }}
+              style={{ marginLeft: 8, paddingHorizontal: 8, paddingVertical: 6 }}
+            >
               <MaterialCommunityIcons name="arrow-left" size={22} color={Colors[colorScheme ?? 'light'].headerText} />
             </Pressable>
           ),

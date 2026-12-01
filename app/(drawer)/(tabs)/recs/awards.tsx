@@ -1,12 +1,14 @@
 /**
  * awards.tsx
  *
- * Maintainer notes:`r`n * - This route file is intentionally lightweight and focused on screen composition.`r`n * - Keep navigation contracts and route params in sync with sibling screens.
+ * Maintainer notes:
+ * - This route file is intentionally lightweight and focused on screen composition.
+ * - Keep navigation contracts and route params in sync with sibling screens.
  */
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Colors } from '@/constants/theme';
-import { StyleSheet, View, useColorScheme } from 'react-native';
+import { ScrollView, StyleSheet, View, useColorScheme } from 'react-native';
 
 const demoAwards = [
   {
@@ -40,17 +42,23 @@ export default function AwardsScreen() {
 
   return (
     <ThemedView style={[styles.container, { backgroundColor: theme.background }]}>
-      <ThemedText type="title">Awards</ThemedText>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        <ThemedText type="title">Awards</ThemedText>
 
-      <View style={styles.section}>
-        {demoAwards.map((item) => (
-          <View key={item.title} style={[styles.card, { backgroundColor: theme.bubbleBackground }]}>
-            <ThemedText type="subtitle">{item.title}</ThemedText>
-            <ThemedText style={styles.valueText}>{item.value}</ThemedText>
-            <ThemedText style={[styles.detailsText, { color: theme.drawerInactiveText }]}>{item.details}</ThemedText>
-          </View>
-        ))}
-      </View>
+        <View style={styles.section}>
+          {demoAwards.map((item) => (
+            <View key={item.title} style={[styles.card, { backgroundColor: theme.bubbleBackground }]}>
+              <ThemedText type="subtitle">{item.title}</ThemedText>
+              <ThemedText style={styles.valueText}>{item.value}</ThemedText>
+              <ThemedText style={[styles.detailsText, { color: theme.drawerInactiveText }]}>{item.details}</ThemedText>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
     </ThemedView>
   );
 }
@@ -59,6 +67,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 32,
   },
   section: {
     marginTop: 24,

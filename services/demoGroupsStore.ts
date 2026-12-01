@@ -27,16 +27,16 @@ export type DemoCheckInGroup = {
 };
 
 const starterMembers: CheckInMember[] = [
-  { id: 'new-moms-emily', name: 'Emily', context: 'College friend', symbol: '🛰️' },
-  { id: 'new-moms-elise', name: 'Elise', context: 'Chicago', symbol: '☄️' },
-  { id: 'new-moms-kaitlin', name: 'Kaitlin', context: 'High school', symbol: '🌠' },
-  { id: '8', name: 'Holly', context: 'College friend', symbol: '🛰️' },
+  { id: 'new-parent-emily', name: 'Emily', context: 'College contact', symbol: '🛰️' },
+  { id: 'new-parent-elise', name: 'Elise', context: 'Chicago', symbol: '☄️' },
+  { id: 'new-parent-kaitlin', name: 'Kaitlin', context: 'High school', symbol: '🌠' },
+  { id: '8', name: 'Holly', context: 'College contact', symbol: '🛰️' },
 ];
 
 let groups: DemoCheckInGroup[] = [
   {
-    id: 'new-moms',
-    name: 'New Moms',
+    id: 'new-parent',
+    name: 'New Parents',
     cadence: 'Every week',
     members: starterMembers,
     nextMemberIndex: 0,

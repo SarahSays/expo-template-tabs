@@ -4,7 +4,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Colors } from '@/constants/theme';
 import { createDemoGroup, type GroupCadence } from '@/services/demoGroupsStore';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, useColorScheme } from 'react-native';
 
 export default function CreateNewGroup() {
@@ -42,7 +42,7 @@ export default function CreateNewGroup() {
             setName(value);
             if (error) setError('');
           }}
-          placeholder="e.g. New Moms"
+          placeholder="e.g. New Parents"
           placeholderTextColor={colorScheme === 'dark' ? '#9CA3AF' : '#6B7280'}
           returnKeyType="done"
           style={[

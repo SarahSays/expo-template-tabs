@@ -22,7 +22,7 @@ export default function RecsScreen() {
     <ThemedView style={styles.container}>
       <ThemedText type="title">Personalized Recommendations</ThemedText>
       <ThemedView style={styles.section}>
-        <ThemedText type="subtitle">Personalized Recommendations - From Your Friends!</ThemedText>
+        <ThemedText type="subtitle">Personalized Recommendations - From Your Contacts!</ThemedText>
         <ThemedText>Who recommended it?</ThemedText>
       </ThemedView>
     </ThemedView>

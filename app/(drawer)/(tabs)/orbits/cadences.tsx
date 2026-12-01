@@ -33,7 +33,7 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { Alert, Animated, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { setCadence } from './contacts/_friendsStore';
+import { setCadence } from './contacts/_contactsStore';
 
 /* export const screenOptions = {
   title: 'Cadences',
@@ -76,7 +76,7 @@ export default function CadencesScreen() {
   const scrollY = useRef(new Animated.Value(0)).current;
   const params = useLocalSearchParams();
   const router = useRouter();
-  const friendId = String(params.friendId || '');
+  const contactId = String(params.contactId || '');
 
   /**
    * STARS: precomputed star positions used for a subtle parallax background.
@@ -193,9 +193,9 @@ export default function CadencesScreen() {
             <Pressable
               key={it.label}
               onPress={() => {
-                if (friendId) {
-                  // Save the human-readable label (e.g. '2 years') as the cadence value for the friend
-                  setCadence(friendId, it.label);
+                if (contactId) {
+                  // Save the human-readable label (e.g. '2 years') as the cadence value for the contact
+                  setCadence(contactId, it.label);
                   // Return to the previous screen (contact profile)
                   router.back();
                   return;

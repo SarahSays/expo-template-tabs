@@ -83,7 +83,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <IconSymbol size={25} name="tray.full" color={typeof color === 'string' ? color : Colors[colorScheme ?? 'light'].tabIconDefault} />,
         }}
       />
-      {/* Orbits tab - social connections and friend groups */}
+      {/* Orbits tab - social connections and contact groups */}
       <Tabs.Screen
         name="orbits"
         options={{
