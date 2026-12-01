@@ -80,7 +80,10 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
                             });
 
                             if (!event.defaultPrevented) {
-                                if (isCurrentRoute) {
+                                if (route.name === '(tabs)') {
+                                    props.navigation.closeDrawer();
+                                    router.navigate('/feed');
+                                } else if (isCurrentRoute) {
                                     props.navigation.closeDrawer();
                                 } else {
                                     props.navigation.navigate(route.name, route.params);
