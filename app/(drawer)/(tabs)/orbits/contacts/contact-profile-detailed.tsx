@@ -1,7 +1,9 @@
 /**
  * contact-profile-detailed.tsx
  *
- * Maintainer notes:`r`n * - This route file is intentionally lightweight and focused on screen composition.`r`n * - Keep navigation contracts and route params in sync with sibling screens.
+ * Maintainer notes:
+ * - This route file is intentionally lightweight and focused on screen composition.
+ * - Keep navigation contracts and route params in sync with sibling screens.
  */
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';

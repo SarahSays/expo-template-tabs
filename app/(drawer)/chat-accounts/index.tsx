@@ -1,26 +1,32 @@
 /**
  * index.tsx
  *
- * Maintainer notes:`r`n * - This route file is intentionally lightweight and focused on screen composition.`r`n * - Keep navigation contracts and route params in sync with sibling screens.
+ * Maintainer notes:
+ * - This route file is intentionally lightweight and focused on screen composition.
+ * - Keep navigation contracts and route params in sync with sibling screens.
  */
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
+import type { ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 
+type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+
 const menuItems = [
-  { title: 'Discord', href: '/chat-accounts/discord' },
-  { title: 'Google Messages', href: '/chat-accounts/google-messages' },
-  { title: 'Instagram', href: '/chat-accounts/instagram' },
-  { title: 'LinkedIn', href: '/chat-accounts/linkedin' },
-  { title: 'Messenger', href: '/chat-accounts/messenger' },
-  { title: 'RCS', href: '/chat-accounts/rcs' },
-  { title: 'Signal', href: '/chat-accounts/signal' },
-  { title: 'Slack', href: '/chat-accounts/slack' },
-  { title: 'SMS', href: '/chat-accounts/sms' },
-  { title: 'Telegram', href: '/chat-accounts/telegram' },
-  { title: 'WhatsApp', href: '/chat-accounts/whatsapp' },
+  { title: 'Discord', href: '/chat-accounts/discord', icon: 'controller', color: '#5865F2' },
+  { title: 'G-Messages', href: '/chat-accounts/g-messages', icon: 'google', color: '#4285F4' },
+  { title: 'Instagram', href: '/chat-accounts/instagram', icon: 'instagram', color: '#E1306C' },
+  { title: 'LinkedIn', href: '/chat-accounts/linkedin', icon: 'linkedin', color: '#0A66C2' },
+  { title: 'Messenger', href: '/chat-accounts/messenger', icon: 'facebook-messenger', color: '#0084FF' },
+  { title: 'RCS', href: '/chat-accounts/rcs', icon: 'message-text', color: '#5F6368' },
+  { title: 'Signal', href: '/chat-accounts/signal', icon: 'chat', color: '#3A76F0' },
+  { title: 'Slack', href: '/chat-accounts/slack', icon: 'slack', color: '#611F69' },
+  { title: 'SMS', href: '/chat-accounts/sms', icon: 'message-text-outline', color: '#0F766E' },
+  { title: 'Telegram', href: '/chat-accounts/telegram', icon: 'send', color: '#229ED9' },
+  { title: 'WhatsApp', href: '/chat-accounts/whatsapp', icon: 'whatsapp', color: '#25D366' },
 ] as const;
 
 /* export const screenOptions = {
@@ -37,7 +43,10 @@ const menuItems = [
 /**
  * ChatAccountsScreen component.
  *
- * Renders this route UI and centralizes local interaction and state wiring.`r`n *`r`n * Maintainer guidance:`r`n * - Keep side effects near the top-level component for visibility.`r`n * - Treat this component as the route contract for downstream navigation and params.
+ * Renders this route UI and centralizes local interaction and state wiring.
+ * Maintainer guidance:
+ * - Keep side effects near the top-level component for visibility.
+ * - Treat this component as the route contract for downstream navigation and params.
  */
 export default function ChatAccountsScreen() {
   const router = useRouter();
@@ -55,8 +64,13 @@ export default function ChatAccountsScreen() {
                 pressed ? styles.menuItemPressed : null,
               ]}
               onPress={() => router.push(item.href)}>
-              <View style={styles.menuText}>
-                <ThemedText type="subtitle">{item.title}</ThemedText>
+              <View style={styles.menuItemContent}>
+                <View style={[styles.iconContainer, { backgroundColor: `${item.color}18` }]}>
+                  <MaterialCommunityIcons name={item.icon} size={24} color={item.color} />
+                </View>
+                <View style={styles.menuText}>
+                  <ThemedText type="subtitle">{item.title}</ThemedText>
+                </View>
               </View>
               <ThemedText type="link">›</ThemedText>
             </Pressable>
@@ -91,6 +105,19 @@ const styles = StyleSheet.create({
   },
   menuItemPressed: {
     backgroundColor: 'rgba(0,0,0,0.08)',
+  },
+  menuItemContent: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
   },
   menuText: {
     flex: 1,

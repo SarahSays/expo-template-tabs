@@ -153,7 +153,7 @@ app/
 │   └── chat-accounts/
 │       ├── _layout.tsx
 │       ├── discord.tsx
-│       ├── google-messages.tsx
+│       ├── g-messages.tsx
 │       ├── instagram.tsx
 │       ├── linkedin.tsx
 │       ├── messenger.tsx
