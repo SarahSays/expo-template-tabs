@@ -13,8 +13,9 @@ The app uses a file-based navigation structure to illustrate a multi-level layou
 - Individual tab stacks
 
 The current project includes:
-- A themed `Orbits` section with user status, profile editing, and sample in-memory state
-- A modern `Home` flow with modal and verification screens
+- A themed `Orbits` section for contacts, groups, cadences, and profile editing
+- An `Inbox` section with contact conversations and private notes
+- Onboarding screens for connecting chats, username setup, notifications, and verification
 - Demo chat account pages under `Chat Accounts`
 - Settings screens for appearance, privacy/security, and preferences
 - A `Star Chart` stack with pinch-to-zoom and sharing screens
@@ -24,8 +25,12 @@ The current project includes:
 ## What Changed
 
 This version of the project includes:
+- The Orbits data model and screen labels now use Contacts terminology consistently
+- A dedicated Inbox tab with conversation threads, private notes, and contact-linked messaging
+- Scrollable recommendation forms that remain usable with the on-screen keyboard
+- Birthday reminders and birthday prompt preferences in the Contacts and Settings flows
+- Expanded Orbits group, cadence, contact profile, and Star Chart demo experiences
 - Method-level JSDoc comments for exported components, hooks, and constants across the codebase
-- Updated content for the `Orbits` self profile flow and sample contact list
 
 ## Key Features
 
@@ -33,6 +38,10 @@ This version of the project includes:
 - **Theme support**: Light and dark mode using app-wide theme values
 - **Custom typography**: OpenDyslexic fonts are loaded at the app root
 - **Cross-platform UI**: Works on iOS, Android, and Web
+- **Inbox and conversations**: Demo threads link to contact profiles and private notes
+- **Contacts and groups**: Browse contact profiles, set cadences, and manage demo groups
+- **Birthday prompts**: Surface today's birthdays and configurable birthday reminder actions
+- **Scrollable forms**: Recommendation entry remains usable on shorter screens and with the keyboard open
 - **In-memory demo data**: Sample screens use transient storage to stay Expo Go compatible
 - **Reusable components**: Theme-aware wrappers, icon helpers, and layout utilities
 - **TypeScript**: Full TS support across the project
@@ -41,11 +50,12 @@ This version of the project includes:
 
 ```
 Root Stack (app/_layout.tsx)
+  ├── Onboarding Stack (app/(onboarding)/home/_layout.tsx)
   └── Drawer Navigator (app/(drawer)/_layout.tsx)
        ├── Tabs Navigator (app/(drawer)/(tabs)/_layout.tsx)
-       │    ├── Home Tab Stack (app/(drawer)/(tabs)/home/_layout.tsx)
-       │    ├── Orbits Tab Stack (app/(drawer)/(tabs)/orbits/_layout.tsx)
        │    ├── Feed Tab Stack (app/(drawer)/(tabs)/feed/_layout.tsx)
+       │    ├── Inbox Tab Stack (app/(drawer)/(tabs)/inbox/_layout.tsx)
+       │    ├── Orbits Tab Stack (app/(drawer)/(tabs)/orbits/_layout.tsx)
        │    ├── Star Chart Tab Stack (app/(drawer)/(tabs)/starchart/_layout.tsx)
        │    └── Recs Tab Stack (app/(drawer)/(tabs)/recs/_layout.tsx)
        ├── Settings Stack (app/(drawer)/settings/_layout.tsx)
@@ -76,34 +86,51 @@ Root Stack (app/_layout.tsx)
 ```
 app/
 ├── _layout.tsx
+├── (onboarding)/
+│   └── home/
+│       ├── _layout.tsx
+│       ├── index.tsx
+│       ├── modal.tsx
+│       ├── verification-code.tsx
+│       ├── username.tsx
+│       ├── notifications.tsx
+│       └── connect-chats.tsx
 ├── (drawer)/
 │   ├── _layout.tsx
 │   ├── logout.tsx
 │   ├── (tabs)/
 │   │   ├── _layout.tsx
 │   │   ├── index.tsx
-│   │   ├── home/
+│   │   ├── feed/
 │   │   │   ├── _layout.tsx
 │   │   │   ├── index.tsx
-│   │   │   ├── modal.tsx
-│   │   │   ├── verification-code.tsx
-│   │   │   ├── username.tsx
-│   │   │   ├── notifications.tsx
-│   │   │   └── connect-chats.tsx
+│   │   │   └── notes.tsx
+│   │   ├── inbox/
+│   │   │   ├── _layout.tsx
+│   │   │   ├── index.tsx
+│   │   │   ├── notes.tsx
+│   │   │   └── write-message.tsx
 │   │   ├── orbits/
 │   │   │   ├── _layout.tsx
 │   │   │   ├── index.tsx
 │   │   │   ├── contacts.tsx
+│   │   │   ├── contacts/
+│   │   │   │   ├── [id].tsx
+│   │   │   │   ├── _contactsStore.ts
+│   │   │   │   ├── contact-profile-page.tsx
+│   │   │   │   ├── contact-profile-detailed.tsx
+│   │   │   │   └── list-of-contacts.tsx
 │   │   │   ├── self.tsx
 │   │   │   ├── self/self-profile-detailed.tsx
 │   │   │   ├── cadences.tsx
 │   │   │   ├── groups.tsx
+│   │   │   ├── groups/
+│   │   │   │   ├── add-to-group.tsx
+│   │   │   │   ├── create-new-group.tsx
+│   │   │   │   ├── delete-modal.tsx
+│   │   │   │   ├── edit-group-settings.tsx
+│   │   │   │   └── group-page.tsx
 │   │   │   └── orbits.tsx
-│   │   ├── feed/
-│   │   │   ├── _layout.tsx
-│   │   │   ├── index.tsx
-│   │   │   ├── notes.tsx
-│   │   │   └── placeholder.tsx
 │   │   ├── starchart/
 │   │   │   ├── _layout.tsx
 │   │   │   ├── index.tsx
@@ -138,12 +165,13 @@ app/
 │       └── whatsapp.tsx
 components/
 ├── Container.tsx
-├── ExternalLink.tsx
 ├── HeaderButton.tsx
-├── HelloWave.tsx
-├── HapticTab.tsx
-├── ParallaxScrollView.tsx
 ├── ScreenContent.tsx
+├── external-link.tsx
+├── haptic-tab.tsx
+├── keyboard-avoiding-view.tsx
+├── hello-wave.tsx
+├── parallax-scroll-view.tsx
 ├── themed-text.tsx
 ├── themed-view.tsx
 └── ui/
